@@ -1,4 +1,4 @@
-class taskScheduler {
+class TaskScheduler {
   constructor(concurrency){
     this.concurrency = Number(concurrency);
     this.running = 0;
@@ -18,8 +18,10 @@ class taskScheduler {
       this.running++
 
       Promise.resolve()
-      .then(() => task())
-      .then(resolve, reject)
+      .then(task)
+      .then(
+        (val) => {console.log(val);resolve(val)},
+        (err) => {console.log(err);reject(err)})
       .finally(() => {
         this.running--
         this._next()
@@ -27,3 +29,10 @@ class taskScheduler {
     }
   }
 }
+
+const scheduler = new TaskScheduler(2)
+
+scheduler.add(() => new Promise(res => setTimeout(() => res("Task 1"), 1000)))
+scheduler.add(() => new Promise(res => setTimeout(() => res("Task 2"), 1000)))
+scheduler.add(() => new Promise(res => setTimeout(() => res("Task 3"), 1000)))
+scheduler.add(() => new Promise(res => setTimeout(() => res("Task 4"), 1000)))
